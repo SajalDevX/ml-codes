@@ -1,0 +1,34 @@
+
+
+import pandas as pd 
+import numpy as np 
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.utils import plot_model
+
+columns = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 
+           'Insulin', 'BMI', 'DiabetesPedigree', 'Age', 'Outcome']
+df = pd.read_csv("indians-diabetes.csv",names=columns)
+df.head()
+
+x = df.drop('Outcome', axis=1)
+y = df['Outcome']
+x_train,x_test,y_train,y_test = train_test_split(x,y,test_size=0.2,random_state=42)
+scalar = StandardScaler()
+x_train = scalar.fit_transform(x_train)
+x_test = scalar.fit_transform(x_test)
+model = Sequential()
+
+model.add(Dense(12, activation='relu', input_dim=8))
+model.add(Dense(8, activation='relu'))
+model.add(Dense(1, activation='sigmoid'))
+
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+history = model.fit(x_train, y_train, epochs=50, batch_size=10, validation_data=(x_test, y_test))
+
+loss,accuracy = model.evaluate(x_test,y_test)
+print(f"Accuracy: {accuracy:.2f}")
+
+plot_model(model,show_shapes=True,show_layer_names=True)

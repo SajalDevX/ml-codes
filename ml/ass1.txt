@@ -1,0 +1,36 @@
+import pandas as pd 
+import matplotlib.pyplot as plt 
+import seaborn as sns 
+import math as m 
+import numpy as np 
+from sklearn.linear_model import LinearRegression 
+from sklearn.model_selection import train_test_split 
+from sklearn.metrics import mean_squared_error,mean_absolute_error,r2_score
+df = pd.read_csv("temperatures.csv")
+df.head()
+months = ['JAN', 'FEB', 'MAR', 'APR',
+    'MAY', 'JUN', 'JUL', 'AUG',
+    'SEP', 'OCT', 'NOV', 'DEC'
+]
+for month in months:
+    X=df[['YEAR']]
+    Y=df[month]
+    x_train,x_test,y_train,y_test = train_test_split(X,Y,test_size=0.2,random_state=2)
+    model= LinearRegression()
+    model.fit(x_train,y_train)
+
+    y_pred = model.predict(x_test)
+    print(f"\nMonth: {month}")
+    print("R2 scrore:",r2_score(y_test,y_pred))
+    print("MAE:",mean_absolute_error(y_test,y_pred))
+    print("MSE:",mean_squared_error(y_test,y_pred))
+
+    plt.figure(figsize=(8,5))
+    plt.scatter(X,Y,color="blue",label="Actual data")
+    plt.scatter(x_test,y_pred,color="orange",label="Predicted data")
+    plt.plot(X,model.predict(X),color="red",label="Regression Line")
+    plt.title(f"{month} Temperature Prediction")
+    plt.xlabel("Year")
+    plt.ylabel("Temperature in Degrees")
+    plt.legend()
+    plt.show()
